@@ -40,8 +40,10 @@ permissions:
 
 jobs:
   social:
-    # The switch: repository variable SOCIAL_ON. While it is not "true", timed runs are skipped.
-    if: (github.event_name == 'schedule' && vars.SOCIAL_ON == 'true') || github.event_name == 'workflow_dispatch'
+    # The switch: repository variable SOCIAL_ON. While it is not "true", timed runs AND the outside timer's "tick"
+    # are skipped (before 10 Dec 2026 the tick ignored it, so the switch could not stop a runaway poster).
+    # A person's own dispatch of post, comments or report still runs.
+    if: vars.SOCIAL_ON == 'true' || (github.event_name == 'workflow_dispatch' && inputs.job != 'tick')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
